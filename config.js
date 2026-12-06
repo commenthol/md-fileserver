@@ -34,10 +34,15 @@ const config = {
   darkMode: false, // disable dark mode by default
   /// add `markdown-it` plugins
   markdownItPlugins: function (parser) {
+    // markdown-it v15 removed utils.assign, which multimd-table still uses.
+    parser.utils.assign ||= Object.assign
     return parser
       .use(require('markdown-it-abbr'))
       .use(require('markdown-it-admon'))
-      .use(require('markdown-it-attrs'), { allowedAttributes: ['id', 'class'] })
+      .use(require('markdown-it-attrs'), {
+        allowedAttributes: ['id', 'class'],
+        fenceAttrsOnPre: false
+      })
       .use(require('markdown-it-emoji').full)
       .use(require('markdown-it-deflist'))
       .use(require('markdown-it-footnote'))

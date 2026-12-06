@@ -17,4 +17,13 @@ describe('Markdown attribute allowlist', function () {
     })
     assert.match(html, /<em id="custom" class="note">note<\/em>/)
   })
+
+  it('keeps fenced-code attributes on the code element', async function () {
+    const html = await markdown(
+      'Notes',
+      '```js {#sample .code}\nconst x = 1\n```',
+      config
+    )
+    assert.match(html, /<pre><code id="sample" class="code language-js">/)
+  })
 })
