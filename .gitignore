@@ -2,6 +2,8 @@
 /tmp
 /coverage
 /.nyc_output
+/.openidea
+/.pi
 /assets
 !/assets/template.html
 !/assets/highlight/*
