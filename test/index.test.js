@@ -15,7 +15,10 @@ describe('md-fileserver', function () {
     assert.ok(token, `got token ${token}`)
     agent = request.agent(setupApp())
     return agent.get(`/?session=${token}`).expect(function (res) {
-      assert.equal(res.headers?.['set-cookie']?.[0], `session=${token}`)
+      assert.equal(
+        res.headers?.['set-cookie']?.[0],
+        `session=${token}; httpOnly=true; path=/; sameSite=strict`
+      )
     })
   })
 
