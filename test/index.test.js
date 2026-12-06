@@ -81,6 +81,28 @@ describe('md-fileserver', function () {
         .expect(200)
     })
 
+    it('should preserve literal percent escapes and URL delimiters in filenames', async function () {
+      const tmp = fs.mkdtempSync(resolve(__dirname, 'url-path-'))
+      try {
+        const dir = resolve(tmp, 'literal%20#')
+        fs.mkdirSync(dir)
+        fs.writeFileSync(resolve(dir, 'asset%20#.txt'), 'static asset')
+        fs.writeFileSync(resolve(dir, 'notes.md'), '# Notes')
+
+        const url = filename2uri(dir)
+          .split('/')
+          .map(encodeURIComponent)
+          .join('/')
+        const listing = await agent.get(url).expect(200)
+        const link = listing.text.match(/href="([^"]+\/notes\.md)"/)
+        assert.strictEqual(link?.[1], `${url}/notes.md`)
+        await agent.get(link[1]).expect(200, /Notes<\/h1>/)
+        await agent.get(`${url}/asset%2520%23.txt`).expect(200, 'static asset')
+      } finally {
+        fs.rmSync(tmp, { recursive: true, force: true })
+      }
+    })
+
     it('should return 404 on file not found', function () {
       return agent
         .get(filename2uri(resolve(__dirname, 'not-there.md')))
