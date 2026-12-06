@@ -6,7 +6,7 @@ const isProd = /\s(--mode production|-p)/.test(process.argv.join(' '))
 
 const conf = {
   entry: {
-    index: './client/src/index.js'
+    index: './client/css/index.css'
   },
   output: {
     path: `${__dirname}/${outDir}`,
@@ -16,20 +16,6 @@ const conf = {
   devtool: 'source-map',
   module: {
     rules: [
-      {
-        test: /\.m?js$/,
-        // exclude: /(node_modules)/,
-        use: {
-          loader: 'babel-loader',
-          options: {
-            presets: ['@babel/preset-env'],
-            plugins: [
-              ['@babel/plugin-transform-react-jsx', { pragma: 'h' }],
-              '@babel/plugin-proposal-class-properties'
-            ]
-          }
-        }
-      },
       {
         test: /\.css$/,
         use: [{ loader: MiniCssExtractPlugin.loader }, { loader: 'css-loader' }]
@@ -54,12 +40,7 @@ const conf = {
     new MiniCssExtractPlugin({
       filename: '[name].css'
     })
-  ],
-  devServer: {
-    // host: '0.0.0.0',
-    hot: true,
-    contentBase: [`./${outDir}`, './test/html']
-  }
+  ]
 }
 
 if (isProd) {
@@ -71,10 +52,6 @@ if (isProd) {
     new webpack.BannerPlugin({
       banner: '@copyright 2014- commenthol\n@license MIT'
     })
-  ])
-} else {
-  conf.plugins = conf.plugins.concat([
-    new webpack.HotModuleReplacementPlugin({})
   ])
 }
 

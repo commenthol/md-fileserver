@@ -7,6 +7,8 @@ const { filename2uri, homedir } = require('../lib/utils')
 
 const { setupApp, start, appConfig } = require('..')
 
+const scriptPolicy = /(?:^|;\s*)script-src 'self'(?:;|$)/
+
 describe('md-fileserver', function () {
   let agent
 
@@ -31,7 +33,30 @@ describe('md-fileserver', function () {
       return agent
         .get(filename2uri(resolve(__dirname, 'cheatsheet.md')))
         .expect('content-type', 'text/html; charset=utf-8')
+        .expect('Content-Security-Policy', scriptPolicy)
         .expect(200, /Cheatsheet - Markdown Syntax with GFM<\/h1>/)
+        .expect((res) => {
+          assert.match(
+            res.text,
+            /<script type="module" src="\/static\/js\/index\.js"><\/script>/
+          )
+        })
+    })
+
+    it('should serve the browser modules as JavaScript', async function () {
+      for (const name of ['index', 'reload', 'Interval', 'aTargetBlank']) {
+        await request(setupApp())
+          .get(`/static/js/${name}.js`)
+          .expect('content-type', /^(application|text)\/javascript\b/)
+          .expect(200)
+      }
+    })
+
+    it('should disallow inline scripts on the config page', function () {
+      return agent
+        .get('/config')
+        .expect('Content-Security-Policy', scriptPolicy)
+        .expect(200)
     })
 
     it('should redirect on missing extension', function () {
@@ -106,12 +131,14 @@ describe('md-fileserver', function () {
     it('should return 404 on file not found', function () {
       return agent
         .get(filename2uri(resolve(__dirname, 'not-there.md')))
+        .expect('Content-Security-Policy', scriptPolicy)
         .expect(404, /No document found../)
     })
 
     it('should reject with 403 if there is no session', function () {
       return request(setupApp())
         .get(filename2uri(resolve(__dirname, 'cheatsheet.md')))
+        .expect('Content-Security-Policy', scriptPolicy)
         .expect(403, /Access forbidden/)
     })
   })

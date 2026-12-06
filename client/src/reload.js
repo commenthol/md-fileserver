@@ -1,4 +1,4 @@
-import Interval from './Interval'
+import Interval from './Interval.js'
 
 /**
  * handler for connection, dispatcher and primary-follower

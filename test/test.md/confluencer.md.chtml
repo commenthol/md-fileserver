@@ -132,6 +132,6 @@ img.confluence-embedded-image, img.editor-inline-macro, table.wysiwyg-macro {
 </td></tr></tbody></table>
 
     </div>
-    <script src="/static/index.js"></script>
+    <script type="module" src="/static/js/index.js"></script>
   </body>
 </html>
