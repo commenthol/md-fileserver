@@ -1,4 +1,4 @@
-## configuration
+<h2>configuration</h2>
 
 <style>
 button {
@@ -37,12 +37,12 @@ label {
 
 <a href="/">home</a>
 
----
+<hr>
 
 <form method="post" action="/config">
 
 <label for="port">Port</label> <small>requires restart</small><br>
-<input id="port" name="port" type="number" min="1000" max="65535" value="<%= port %>">
+<input id="port" name="port" type="number" min="1000" max="65535" value="<%- port %>">
 
 <input id="filterMd" name="filter" type="checkbox" <%= filter ? 'checked' : '' %>>
 <label for="filterMd">Show only markdown files in directory list</label>
@@ -59,6 +59,17 @@ label {
 <input id="darkMode" name="darkMode" type="checkbox" <%= darkMode ? 'checked' : '' %>>
 <label for="darkMode">Dark mode</label>
 <br>
+
+<fieldset>
+  <legend>Markdown rendering</legend>
+  <input type="hidden" name="markdownItOptions" value="1">
+  <input id="markdownHtml" name="markdownHtml" type="checkbox" <%= markdownIt.html ? 'checked' : '' %>>
+  <label for="markdownHtml">Allow sanitized HTML in Markdown</label><br>
+  <input id="markdownLinkify" name="markdownLinkify" type="checkbox" <%= markdownIt.linkify ? 'checked' : '' %>>
+  <label for="markdownLinkify">Automatically link URLs</label><br>
+  <input id="markdownTypographer" name="markdownTypographer" type="checkbox" <%= markdownIt.typographer ? 'checked' : '' %>>
+  <label for="markdownTypographer">Use typographic quotes and punctuation</label>
+</fieldset>
 
 <label for="style">highlight.js style</label>
 <br>

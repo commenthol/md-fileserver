@@ -107,7 +107,8 @@ mdstart /cheatsheet
 In `config.js` you can change several settings to fit your needs. These include:
 
 - **Browser**: Default browser of MacOS, Linux or Windows is used.
-- **Markdown** options: Change the options how [markdown-it][] processes your markdown files.
+- **Markdown** options: Use `/config` to control HTML, automatic links, and typographic replacements. HTML is enabled by default, but preview and `--output` always filter rendered document HTML. Common tags such as `div`, `span`, `a`, and `img` are allowed with safe attributes. `<style>` blocks support basic formatting within the Markdown content; CSS imports, URL loads, and inline `style` attributes are removed. Scripts, event handlers, and frames are also removed. External links and images are still allowed.
+- **Markdown attributes**: `{...}` syntax only accepts `id` and `class`.
 - **Markdown PP** options: Change the options how [markedpp][] pre-processes your markdown files.
 
 Install personalized version:

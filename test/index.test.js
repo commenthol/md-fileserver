@@ -59,6 +59,35 @@ describe('md-fileserver', function () {
         .expect(200)
     })
 
+    it('should save Markdown options without disabling the config form', async function () {
+      const previous = appConfig.config
+      try {
+        await agent
+          .post('/config')
+          .type('form')
+          .send({ markdownItOptions: '1', markdownTypographer: 'on' })
+          .expect(302)
+        assert.deepStrictEqual(appConfig.get('markdownIt'), {
+          html: false,
+          linkify: false,
+          typographer: true
+        })
+        const { text } = await agent.get('/config').expect(200)
+        assert.match(text, /<form method="post" action="\/config">/)
+        assert.match(text, /name="markdownTypographer"[^>]*\bchecked\b/)
+        assert.doesNotMatch(text, /name="markdownHtml"[^>]*\bchecked\b/)
+        await agent
+          .post('/config')
+          .type('form')
+          .send({ markdownItOptions: '1', markdownHtml: 'on' })
+          .expect(302)
+        assert.strictEqual(appConfig.get('markdownIt').html, true)
+      } finally {
+        appConfig.config = previous
+        appConfig.write()
+      }
+    })
+
     it('should redirect on missing extension', function () {
       return agent
         .get(filename2uri(resolve(__dirname, 'cheatsheet')))
@@ -144,6 +173,26 @@ describe('md-fileserver', function () {
   })
 
   context('confluencer', function () {
+    const styleBlock = /<style>([\s\S]*?)<\/style>\n?/
+
+    function expectConfluenceHtml(filename) {
+      return agent
+        .get(filename2uri(filename))
+        .expect('content-type', 'text/html; charset=utf-8')
+        .expect(({ text }) => {
+          const css = text.match(styleBlock)?.[1] || ''
+          assert.match(css, /:where\(\.markdown-body\) \.wysiwyg-macro\{/)
+          assert.doesNotMatch(css, /@import|\burl\(/i)
+
+          // The fixture's original CSS is transformed by the sanitizer.
+          const expected = fs.readFileSync(filename + '.chtml', 'utf8')
+          assert.strictEqual(
+            text.replace(styleBlock, ''),
+            expected.replace(styleBlock, '')
+          )
+        })
+    }
+
     before(function () {
       appConfig.set('confluencer', true)
       appConfig.set('confluenceHtml', false)
@@ -171,19 +220,9 @@ describe('md-fileserver', function () {
       })
 
       it('should convert to confluence html with !confluence keyword', function () {
-        const filename = resolve(__dirname, 'test.md', 'confluencer.key.md')
-
-        return agent
-          .get(filename2uri(filename))
-          .expect('content-type', 'text/html; charset=utf-8')
-          .then((res) => {
-            const html = filename + '.chtml'
-            if (process.env.WRITE_FIXTURES) {
-              fs.writeFileSync(html, res.text, 'utf8')
-            }
-            const expected = fs.readFileSync(html, 'utf8')
-            assert.strictEqual(res.text, expected)
-          })
+        return expectConfluenceHtml(
+          resolve(__dirname, 'test.md', 'confluencer.key.md')
+        )
       })
     })
 
@@ -193,19 +232,9 @@ describe('md-fileserver', function () {
       })
 
       it('should convert to confluence html', function () {
-        const filename = resolve(__dirname, 'test.md', 'confluencer.md')
-
-        return agent
-          .get(filename2uri(filename))
-          .expect('content-type', 'text/html; charset=utf-8')
-          .then((res) => {
-            const html = filename + '.chtml'
-            if (process.env.WRITE_FIXTURES) {
-              fs.writeFileSync(html, res.text, 'utf8')
-            }
-            const expected = fs.readFileSync(html, 'utf8')
-            assert.strictEqual(res.text, expected)
-          })
+        return expectConfluenceHtml(
+          resolve(__dirname, 'test.md', 'confluencer.md')
+        )
       })
     })
   })

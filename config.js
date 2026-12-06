@@ -37,7 +37,7 @@ const config = {
     return parser
       .use(require('markdown-it-abbr'))
       .use(require('markdown-it-admon'))
-      .use(require('markdown-it-attrs'))
+      .use(require('markdown-it-attrs'), { allowedAttributes: ['id', 'class'] })
       .use(require('markdown-it-emoji').full)
       .use(require('markdown-it-deflist'))
       .use(require('markdown-it-footnote'))
@@ -56,7 +56,7 @@ const config = {
           })
         }
       })
-      .use(require('@commenthol/markdown-it-katex'))
+      .use(require('@commenthol/markdown-it-katex'), { output: 'mathml' })
       .use(require('markdown-it-mark'))
       .use(require('markdown-it-multimd-table'), {
         multiline: true,
